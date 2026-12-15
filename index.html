@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema SST • Gerador de Inventário de Riscos (PGR)</title>
+  <style>
+    :root {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --border: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #0284c7;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); line-height: 1.5; padding: 24px 16px; }
+    .container { max-width: 1050px; margin: 0 auto; }
+
+    .topbar {
+      background: linear-gradient(90deg, #0f172a, #0369a1);
+      padding: 20px 24px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      border: 1px solid #0284c7;
+    }
+    .topbar h1 { font-size: 1.4rem; }
+    .topbar span { font-size: 0.85rem; color: #e0f2fe; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      border-left: 4px solid var(--accent);
+    }
+    .kpi.warn { border-left-color: var(--warning); }
+    .kpi.danger { border-left-color: var(--danger); }
+    .kpi.ok { border-left-color: var(--success); }
+    .kpi-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-value { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .panel h2 { font-size: 1.15rem; color: var(--accent); margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    input, select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    button {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: filter 0.2s;
+    }
+    button:hover { filter: brightness(1.1); }
+    .btn-add { background: var(--accent); color: #0f172a; }
+    .btn-pdf { background: var(--success); color: #0f172a; }
+    .btn-clear { background: #334155; color: var(--text-main); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); font-size: 0.8rem; text-transform: uppercase; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+    .sev-alta { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .sev-media { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .sev-baixa { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .btn-del { background: transparent; color: var(--danger); padding: 4px 8px; font-size: 0.85rem; }
+
+    .assinatura-print { display: none; }
+
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .no-print, .btn-row, .btn-del, .kpi-grid { display: none !important; }
+      .topbar { background: #f1f5f9 !important; color: #000000 !important; border: 1px solid #cbd5e1; }
+      .topbar span { color: #334155 !important; }
+      .panel { background: #ffffff; border: 1px solid #cbd5e1; box-shadow: none; page-break-inside: avoid; }
+      .panel h2 { color: #0369a1; border-bottom: 1px solid #cbd5e1; }
+      input, select { border: none; background: transparent; color: #000000; padding: 0; font-weight: 600; }
+      th { color: #000000; background: #f1f5f9; }
+      th, td { border: 1px solid #cbd5e1; color: #000000; }
+      .assinatura-print {
+        display: block;
+        margin-top: 50px;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>SST Manager • Inventário de Riscos (PGR / NR-01)</h1>
+        <span>Módulo de Avaliação Ocupacional e Emissão de Laudo Técnico</span>
+      </div>
+      <div class="no-print">
+        <button class="btn-pdf" onclick="window.print()">📄 Exportar Laudo em PDF</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-title">Riscos Mapeados</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi danger">
+        <div class="kpi-title">Severidade Alta</div>
+        <div class="kpi-value" id="kpiAlta">0</div>
+      </div>
+      <div class="kpi warn">
+        <div class="kpi-title">Severidade Média</div>
+        <div class="kpi-value" id="kpiMedia">0</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-title">Com EPI / CA Vinculado</div>
+        <div class="kpi-value" id="kpiEpi">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Identificação da Empresa Avaliada</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="empresa">Razão Social / Unidade</label>
+          <input type="text" id="empresa" placeholder="Ex: Metalúrgica Exemplo Ltda">
+        </div>
+        <div class="field">
+          <label for="cnpj">CNPJ</label>
+          <input type="text" id="cnpj" placeholder="00.000.000/0001-00">
+        </div>
+        <div class="field">
+          <label for="grauRisco">Grau de Risco (NR-04)</label>
+          <select id="grauRisco">
+            <option value="Grau de Risco 1">Grau de Risco 1</option>
+            <option value="Grau de Risco 2">Grau de Risco 2</option>
+            <option value="Grau de Risco 3" selected>Grau de Risco 3</option>
+            <option value="Grau de Risco 4">Grau de Risco 4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="responsavel">Responsável Técnico (SST)</label>
+          <input type="text" id="responsavel" value="Angel Borba • Técnico em Segurança do Trabalho">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel no-print">
+      <h2>2. Adicionar Agente de Risco ao Inventário</h2>
+      <form id="formRisco">
+        <div class="form-grid">
+          <div class="field">
+            <label for="setor">Setor / Cargo</label>
+            <input type="text" id="setor" required placeholder="Ex: Soldagem / Soldador">
+          </div>
+          <div class="field">
+            <label for="tipoRisco">Grupo de Risco</label>
+            <select id="tipoRisco">
+              <option value="Físico">Físico (Ruído, Calor, Vibração)</option>
+              <option value="Químico">Químico (Fumos, Poeiras, Solventes)</option>
+              <option value="Biológico">Biológico (Bactérias, Fungos)</option>
+              <option value="Ergonômico">Ergonômico (Postura, Repetitividade)</option>
+              <option value="Acidentes">Acidentes / Mecânico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="agente">Agente Nocivo & Intensidade</label>
+            <input type="text" id="agente" required placeholder="Ex: Ruído Contínuo (87 dB(A))">
+          </div>
+          <div class="field">
+            <label for="severidade">Nível de Risco</label>
+            <select id="severidade">
+              <option value="Alta">Alta (Ação Imediata)</option>
+              <option value="Média">Média (Monitorar / Controlar)</option>
+              <option value="Baixa">Baixa (Tolerável)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="epi">Medida de Controle / EPI + CA</label>
+            <input type="text" id="epi" placeholder="Ex: Protetor Auricular Concha - CA 14235">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-add">+ Incluir no Laudo</button>
+          <button type="button" class="btn-clear" onclick="limparTudo()">Limpar Inventário</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>3. Matriz de Riscos e Medidas de Prevenção (NR-01 / NR-15)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Setor / Cargo</th>
+            <th>Grupo</th>
+            <th>Agente / Exposição</th>
+            <th>Nível</th>
+            <th>Controle / EPI (CA)</th>
+            <th class="no-print">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaRiscos"></tbody>
+      </table>
+
+      <div class="assinatura-print">
+        <p>____________________________________________________________</p>
+        <p id="assinaturaTexto">Responsável Técnico • Segurança do Trabalho</p>
+        <p id="dataEmissao"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
