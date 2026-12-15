@@ -7,7 +7,10 @@ const tabela = document.getElementById('tabelaRiscos');
   const el = document.getElementById(id);
   const salvo = localStorage.getItem('sst_' + id);
   if (salvo) el.value = salvo;
-  el.addEventListener('input', () => localStorage.setItem('sst_' + id, el.value));
+  el.addEventListener('input', () => {
+    localStorage.setItem('sst_' + id, el.value);
+    atualizarAssinatura();
+  });
 });
 
 form.addEventListener('submit', (e) => {
@@ -44,6 +47,14 @@ function salvarERenderizar() {
   renderizar();
 }
 
+function atualizarAssinatura() {
+  const resp = document.getElementById('responsavel').value.trim();
+  document.getElementById('assinaturaTexto').textContent =
+    resp || 'Técnico em Segurança do Trabalho • Reg. MTE: ____________';
+  document.getElementById('dataEmissao').textContent =
+    'Emitido em: ' + new Date().toLocaleDateString('pt-BR');
+}
+
 function renderizar() {
   tabela.innerHTML = '';
 
@@ -71,8 +82,7 @@ function renderizar() {
   document.getElementById('kpiMedia').textContent = inventario.filter(i => i.severidade === 'Média').length;
   document.getElementById('kpiEpi').textContent = inventario.filter(i => i.epi !== 'Não informado').length;
 
-  document.getElementById('assinaturaTexto').textContent = document.getElementById('responsavel').value;
-  document.getElementById('dataEmissao').textContent = 'Emitido em: ' + new Date().toLocaleDateString('pt-BR');
+  atualizarAssinatura();
 }
 
 renderizar();
