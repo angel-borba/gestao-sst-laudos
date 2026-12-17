@@ -210,7 +210,7 @@ function incluirNoLaudo() {
   });
 
   if (!adicionouAlgum) {
-    alert('Informe pelo menos um Agente Nocivo & Intensidade.');
+    alert('Informe pelo menos um Agente Nocivo.');
     return;
   }
 
