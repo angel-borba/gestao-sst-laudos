@@ -185,124 +185,114 @@
       </div>
     </section>
 
-   <section class="card">
+<section class="card">
   <h2>2. Adicionar Agente de Risco ao Inventário</h2>
 
-  <!-- Setor e Cargo separados (Setor primeiro) -->
-  <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+  <!-- Setor e Cargo com botão + ao lado -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
     <div class="field">
-      <label for="setor">Setor</label>
-      <input type="text" id="setor" placeholder="Ex: Soldagem" />
+      <label>Setor</label>
+      <div class="grupo-duplicavel">
+        <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+          <input type="text" class="input-setor" placeholder="Ex: Soldagem" style="flex: 1;" />
+          <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro Setor">+</button>
+        </div>
+      </div>
     </div>
+
     <div class="field">
-      <label for="cargo">Cargo</label>
-      <input type="text" id="cargo" placeholder="Ex: Soldador" />
+      <label>Cargo</label>
+      <div class="grupo-duplicavel">
+        <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+          <input type="text" class="input-cargo" placeholder="Ex: Soldador" style="flex: 1;" />
+          <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro Cargo">+</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Container onde ficarão os blocos de risco do mesmo cargo -->
- <div id="lista-riscos-cargo">
-  <div class="bloco-risco" style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 1rem;">
-    
-    <!-- Grupo de Risco (único para os agentes deste bloco) -->
-    <div style="margin-bottom: 1rem;">
-      <label>Grupo de Risco</label>
-      <select class="grupo-risco">
-        <option value="Físico">Físico (Ruído, Calor, Vibração)</option>
-        <option value="Químico">Químico (Fumos, Poeiras, Solventes)</option>
-        <option value="Biológico">Biológico (Bactérias, Fungos)</option>
-        <option value="Ergonômico">Ergonômico (Postura, Repetitividade)</option>
-        <option value="Acidentes">Acidentes / Mecânico</option>
-      </select>
-    </div>
+  <!-- Bloco de Riscos -->
+  <div id="lista-riscos-cargo">
+    <div class="bloco-risco" style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 1rem;">
+      
+      <!-- Grupo de Risco, Agente Nocivo e Nível de Risco (todos com botão +) -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+        <div class="field">
+          <label>Grupo de Risco</label>
+          <div class="grupo-duplicavel">
+            <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+              <select class="grupo-risco" style="flex: 1;">
+                <option value="Físico">Físico (Ruído, Calor, Vibração)</option>
+                <option value="Químico">Químico (Fumos, Poeiras, Solventes)</option>
+                <option value="Biológico">Biológico (Bactérias, Fungos)</option>
+                <option value="Ergonômico">Ergonômico (Postura, Repetitividade)</option>
+                <option value="Acidentes">Acidentes / Mecânico</option>
+              </select>
+              <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro Grupo de Risco">+</button>
+            </div>
+          </div>
+        </div>
 
-    <!-- Lista de Agentes Nocivos + Nível de Risco -->
-    <div class="lista-agentes">
-      <div class="item-agente" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem;">
         <div class="field">
           <label>Agente Nocivo & Intensidade</label>
-          <input type="text" class="agente-risco" placeholder="Ex: Ruído Contínuo (87 dB(A))" />
+          <div class="grupo-duplicavel">
+            <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+              <input type="text" class="agente-risco" placeholder="Ex: Ruído Contínuo (87 dB(A))" style="flex: 1;" />
+              <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro Agente Nocivo">+</button>
+            </div>
+          </div>
         </div>
 
         <div class="field">
           <label>Nível de Risco</label>
-          <select class="nivel-risco">
-            <option value="Alta">Alta (Ação Imediata)</option>
-            <option value="Média">Média (Monitorar / Controlar)</option>
-            <option value="Baixa">Baixa (Tolerável)</option>
-          </select>
-        </div>
-
-        <div class="espaco-remover-agente"></div>
-      </div>
-    </div>
-
-    <!-- Botão para adicionar mais agentes nocivos ao mesmo grupo/cargo -->
-    <button type="button" onclick="adicionarAgenteNocivo(this)" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px dashed #38bdf8; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-bottom: 1rem;">
-      + Adicionar Agente Nocivo
-    </button>
-
-    <!-- EPI (sem CA) e Botão para adicionar EPC -->
-    <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end;">
-      <div class="field">
-        <label>Medida de Controle / EPI</label>
-        <input type="text" class="epi-risco" placeholder="Ex: Protetor Auricular Tipo Concha" />
-      </div>
-
-      <div class="field epc-container">
-        <button type="button" class="btn-epc" onclick="toggleEPC(this)" style="background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer;">
-          + Adicionar EPC
-        </button>
-        <div class="epc-campo" style="display: none; margin-top: 0.5rem;">
-          <label>EPC (Equipamento de Proteção Coletiva)</label>
-          <input type="text" class="epc-risco" placeholder="Ex: Enclausuramento acústico / Exaustor" />
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-        <div class="field">
-          <label>Agente Nocivo & Intensidade</label>
-          <input type="text" class="agente-risco" placeholder="Ex: Ruído Contínuo (87 dB(A))" />
-        </div>
-
-        <div class="field">
-          <label>Nível de Risco</label>
-          <select class="nivel-risco">
-            <option value="Alta">Alta (Ação Imediata)</option>
-            <option value="Média">Média (Monitorar / Controlar)</option>
-            <option value="Baixa">Baixa (Tolerável)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- EPI (sem CA) e Botão para adicionar EPC -->
-      <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end;">
-        <div class="field">
-          <label>Medida de Controle / EPI</label>
-          <input type="text" class="epi-risco" placeholder="Ex: Protetor Auricular Tipo Concha" />
-        </div>
-
-        <div class="field epc-container">
-          <button type="button" class="btn-epc" onclick="toggleEPC(this)" style="background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer;">
-            + Adicionar EPC
-          </button>
-          <div class="epc-campo" style="display: none; margin-top: 0.5rem;">
-            <label>EPC (Equipamento de Proteção Coletiva)</label>
-            <input type="text" class="epc-risco" placeholder="Ex: Enclausuramento acústico / Exaustor" />
+          <div class="grupo-duplicavel">
+            <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+              <select class="nivel-risco" style="flex: 1;">
+                <option value="Alta">Alta (Ação Imediata)</option>
+                <option value="Média">Média (Monitorar / Controlar)</option>
+                <option value="Baixa">Baixa (Tolerável)</option>
+              </select>
+              <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro Nível de Risco">+</button>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- EPI e EPC (alinhados e com botão +) -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;">
+        <div class="field">
+          <label>Medida de Controle / EPI</label>
+          <div class="grupo-duplicavel">
+            <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+              <input type="text" class="epi-risco" placeholder="Ex: Protetor Auricular Tipo Concha" style="flex: 1;" />
+              <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro EPI">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field epc-container">
+          <label style="display: block; margin-bottom: 0.4rem;">Medida Coletiva (EPC)</label>
+          <button type="button" class="btn-epc" onclick="toggleEPC(this)" style="background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; width: 100%; text-align: left;">
+            + Adicionar EPC
+          </button>
+          <div class="epc-campo" style="display: none; margin-top: 0.5rem;">
+            <div class="grupo-duplicavel">
+              <div class="linha-campo" style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+                <input type="text" class="epc-risco" placeholder="Ex: Enclausuramento acústico / Exaustor" style="flex: 1;" />
+                <button type="button" class="btn-dup" onclick="duplicarLinha(this)" title="Adicionar outro EPC">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- Botões de Ação -->
+  <!-- Botões Principais -->
   <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
     <button type="button" onclick="adicionarBlocoRisco()" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 0.65rem 1.1rem; border-radius: 6px; font-weight: 600; cursor: pointer;">
-      + Adicionar Grupo / Nível de Risco ao Cargo
+      + Adicionar Bloco Completo de Risco
     </button>
 
     <button type="button" onclick="incluirNoLaudo()" style="background: #38bdf8; color: #0f172a; border: none; padding: 0.65rem 1.2rem; border-radius: 6px; font-weight: 700; cursor: pointer;">
@@ -314,6 +304,7 @@
     </button>
   </div>
 </section>
+
 
 
     <section class="panel">
