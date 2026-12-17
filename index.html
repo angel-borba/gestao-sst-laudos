@@ -190,6 +190,36 @@
         font-size: 0.9rem;
       }
     }
+       /* Permite rolar a tabela horizontalmente no celular sem quebrar o layout */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Ajustes extras para telas de celular */
+    @media (max-width: 640px) {
+      .panel,
+      .card {
+        padding: 1.1rem 1rem !important;
+      }
+
+      /* Faz Setor/Cargo e EPI/EPC ficarem um embaixo do outro no celular */
+      .card > div[style*="grid-template-columns: 1fr 1fr"],
+      .bloco-risco > div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      table {
+        font-size: 0.82rem;
+      }
+
+      th, td {
+        padding: 8px 10px;
+        white-space: nowrap;
+      }
+    }
+
   </style>
 
 </head>
