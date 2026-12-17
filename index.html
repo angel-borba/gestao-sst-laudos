@@ -134,19 +134,47 @@
       font-size: 1.3rem;
       cursor: pointer;
     }
+      /* Evita que caixas e selects estiquem e cubram os botões + e X */
+    .linha-campo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .linha-campo input,
+    .linha-campo select {
+      flex: 1;
+      min-width: 0; /* Impede que o campo empurre os botões */
+      width: 100%;
+    }
+
+    /* Botão + sem fundo branco, apenas o símbolo + vermelho e negrito */
+    .btn-dup {
+      background: transparent !important;
+      color: #ef4444 !important;
+      border: none !important;
+      padding: 0 6px !important;
+      font-weight: 900 !important;
+      font-size: 1.35rem !important;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0; /* Impede que o botão seja esmagado */
+    }
     .btn-dup:hover {
       color: #f87171 !important;
       transform: scale(1.15);
     }
 
+    /* Botão X para remover linhas duplicadas */
     .btn-rem-linha {
-      background: rgba(248, 113, 113, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #f87171 !important;
+      border: 1px solid rgba(239, 68, 68, 0.4) !important;
       border-radius: 6px;
-      padding: 0 0.7rem;
+      padding: 6px 10px !important;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
   </style>
 </head>
