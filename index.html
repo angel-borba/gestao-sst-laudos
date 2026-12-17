@@ -20,7 +20,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-page); color: var(--text-main); line-height: 1.5; padding: 24px 16px; }
-    .container { max-width: 1400px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
 
     .topbar {
       background: linear-gradient(90deg, #0f172a, #0369a1);
@@ -134,48 +134,21 @@
       font-size: 1.3rem;
       cursor: pointer;
     }
-      /* Evita que caixas e selects estiquem e cubram os botões + e X */
-    .linha-campo {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-    .linha-campo input,
-    .linha-campo select {
-      flex: 1;
-      min-width: 0; /* Impede que o campo empurre os botões */
-      width: 100%;
-    }
+     /* Deixa a área de trabalho mais larga e espaçosa em telas grandes */
+.container,
+.wrap,
+main {
+  max-width: 1400px !important;
+  width: 94% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
 
-    /* Botão + sem fundo branco, apenas o símbolo + vermelho e negrito */
-    .btn-dup {
-      background: transparent !important;
-      color: #ef4444 !important;
-      border: none !important;
-      padding: 0 6px !important;
-      font-weight: 900 !important;
-      font-size: 1.35rem !important;
-      line-height: 1;
-      cursor: pointer;
-      flex-shrink: 0; /* Impede que o botão seja esmagado */
-    }
-    .btn-dup:hover {
-      color: #f87171 !important;
-      transform: scale(1.15);
-    }
+.card,
+.panel {
+  padding: 1.75rem 2rem !important;
+}
 
-    /* Botão X para remover linhas duplicadas */
-    .btn-rem-linha {
-      background: rgba(239, 68, 68, 0.15) !important;
-      color: #f87171 !important;
-      border: 1px solid rgba(239, 68, 68, 0.4) !important;
-      border-radius: 6px;
-      padding: 6px 10px !important;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
